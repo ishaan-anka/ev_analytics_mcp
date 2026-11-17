@@ -1,0 +1,33 @@
+name: FCT_APPOINTMENT_COVERAGE
+grain: TODO
+columns:
+  - name: APPOINTMENT_ID  # NUMBER
+    meaning: TODO
+  - name: COVERAGE_ORDER  # NUMBER
+    meaning: TODO
+  - name: COVERAGE_ROLE  # TEXT
+    meaning: TODO
+  - name: PAYER_PLAN_ID  # NUMBER
+    meaning: TODO
+  - name: PLAN_NAME  # TEXT
+    meaning: TODO
+  - name: PLAN_TYPE  # TEXT
+    meaning: TODO
+  - name: PAYER_NAME  # TEXT
+    meaning: TODO
+  - name: MASTER_PAYER_NAME  # TEXT
+    meaning: TODO
+  - name: EFFECTIVE_FROM  # TEXT
+    meaning: TODO
+  - name: EFFECTIVE_TO  # TEXT
+    meaning: TODO
+  - name: CAMPAIGN_ID  # NUMBER
+    meaning: TODO
+  - name: CLIENT_ID  # NUMBER
+    meaning: TODO
+  - name: CREATED_DATE_KEY  # NUMBER
+    meaning: TODO
+  - name: AUTOMATION_STATUS_LABEL  # TEXT
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

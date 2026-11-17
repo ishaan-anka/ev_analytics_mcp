@@ -1,0 +1,82 @@
+database: EV_PROD
+schema: GOLD
+
+global_rules:
+  - Percentages are ratios of summed counts, never an average of row-level percentages.
+  - Field automation % = SUM(AUTOMATED_FIELD_COUNT) / SUM(TOTAL_FIELD_COUNT).
+  - "Weeks start Monday: DATE_TRUNC('week', date)."
+  - Escalation = STATUS_LABEL IN ('Escalated', 'Truly Escalated').
+  - SLA breach rate = COUNT_IF(IS_OVER_ESCALATION_SLA) / COUNT(*) over submitted appointments.
+  - Join keys are IDs (CLIENT_ID, CAMPAIGN_ID, USER_ID, PAYER_PLAN_ID, APPOINTMENT_ID). Use DIM_CLIENT for client names.
+  - Aggregate in SQL; never return more than 100 rows.
+
+known_issues:
+  - id: backfill_2026_09_18
+    summary: >
+      ~148k historical appointments loaded on 2026-09-18 (IMPORT_ID null), CREATED_DATE = load date.
+      Exclude from every rate, share, trend, turnaround, SLA and backlog question
+      (FCT: NOT (CREATED_DATE = '2026-09-18' AND IMPORT_ID IS NULL); AGG: DATE <> '2026-09-18').
+      Include only for all-time totals, and say so. Completed-date trends may include them (backfill
+      SUBMITTED_DATEs go back to 2025-08-25 and look like real history) [confirm].
+  - id: no_golive_targets
+    summary: WEEKLY_TARGET, ATTAINMENT_PCT and RAG in AGG_GOLIVE_WEEKLY are null; target/RAG questions can't be answered.
+  - id: unmapped_payers
+    summary: ~17k appointments have a blank PRIMARY_MASTER_PAYER_NAME; show these as "Unmapped".
+  - id: bad_visit_dates
+    summary: VISIT_DATE ranges from year 0101 to 6111. Prefer CREATED_DATE; filter implausible dates if VISIT_DATE is needed.
+  - id: messy_visit_types
+    summary: >
+      894 raw VISIT_TYPE values, ~18.7k blank, many doctor-specific. Keep raw unless asked to group;
+      then group by the code before " : ", treat blank as Unknown, and state that [confirm].
+  - id: partial_periods_and_days_off
+    summary: >
+      The current week/month is partial; weekends have little/no volume; company days off have
+      near-zero completions (known: 2026-11-09). Check FCT_USER_DAILY DAY_TYPE = 'Holiday' before
+      calling a day's volume a drop; compare full weeks or working days.
+
+tables:
+  - name: FCT_APPOINTMENT
+    summary: One row per appointment, current state.
+    use_for: inflow, completions, turnaround, SLA, escalations, backlog, visit types
+  - name: FCT_APPOINTMENT_COVERAGE
+    summary: One row per appointment x coverage plan (any rank).
+    use_for: every insurance plan on an appointment, payer analysis across all coverage ranks
+  - name: FCT_APPOINTMENT_STATUS_HISTORY
+    summary: One row per captured appointment version (valid-from/to).
+    use_for: status or assignee as of a past date, status transitions
+  - name: FCT_DOWNTIME
+    summary: One row per downtime line (user x shift date x category).
+    use_for: downtime minutes, approvals, system-down tracking
+  - name: FCT_USER_DAILY
+    summary: One row per user x work date x campaign.
+    use_for: staff productivity, attainment, downtime
+  - name: AGG_AUTOMATION_DAILY
+    summary: One row per date x client x campaign x primary payer x coverage combo x automation status x scope.
+    use_for: automation share/status by client, campaign, payer, coverage, day
+  - name: AGG_GOLIVE_DAILY
+    summary: One row per date x client x campaign x automation category.
+    use_for: daily automation category mix per campaign
+  - name: AGG_GOLIVE_WEEKLY
+    summary: One row per week x client x campaign x automation category, with targets/RAG (currently null).
+    use_for: weekly automation category mix; go-live targets/RAG are unavailable (see known_issues)
+  - name: DIM_CLIENT
+    summary: One row per client.
+    use_for: client names and attributes for joins
+  - name: DIM_CAMPAIGN
+    summary: One row per campaign.
+    use_for: campaign/client/EHR names, escalation SLA seconds, auto-allocation flag
+  - name: DIM_PROVIDER
+    summary: One row per provider.
+    use_for: provider names, NPI, location
+  - name: DIM_FACILITY
+    summary: One row per facility.
+    use_for: facility names, location
+  - name: DIM_PAYER_PLAN
+    summary: One row per payer plan.
+    use_for: plan/payer names and types, master payer mapping
+  - name: DIM_USER
+    summary: One row per user.
+    use_for: user names, role, tenure, OJT
+  - name: DIM_DATE
+    summary: One row per calendar day.
+    use_for: date dimension joins, week/month rollups

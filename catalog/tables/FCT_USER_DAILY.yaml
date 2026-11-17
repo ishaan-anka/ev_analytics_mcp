@@ -1,0 +1,35 @@
+name: FCT_USER_DAILY
+grain: TODO
+columns:
+  - name: USER_ID  # NUMBER
+    meaning: TODO
+  - name: CAMPAIGN_ID  # NUMBER
+    meaning: TODO
+  - name: WORK_DATE  # DATE
+    meaning: TODO
+  - name: DATE_KEY  # NUMBER
+    meaning: TODO
+  - name: DAY_TYPE  # TEXT
+    meaning: TODO
+  - name: SHIFT_PRODUCTIVE_MINUTES  # NUMBER
+    meaning: TODO
+  - name: CAMPAIGN_MINUTES  # NUMBER
+    meaning: TODO
+  - name: DOWNTIME_MINUTES  # NUMBER
+    meaning: TODO
+  - name: NET_PRODUCTIVE_MINUTES  # NUMBER
+    meaning: TODO
+  - name: APPOINTMENTS_WORKED  # NUMBER
+    meaning: TODO
+  - name: APPOINTMENTS_SUBMITTED  # NUMBER
+    meaning: TODO
+  - name: EXPERIENCE_TYPE  # NUMBER
+    meaning: TODO
+  - name: RAMP_STEP  # NUMBER
+    meaning: TODO
+  - name: RAMP_TARGET  # FLOAT
+    meaning: TODO
+  - name: DAILY_TARGET  # FLOAT
+    meaning: TODO
+  - name: ATTAINMENT_PCT  # FLOAT
+    meaning: TODO

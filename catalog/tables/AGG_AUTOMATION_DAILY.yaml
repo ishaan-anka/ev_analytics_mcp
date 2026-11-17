@@ -1,0 +1,57 @@
+name: AGG_AUTOMATION_DAILY
+grain: One row per DATE (= created date) x client x campaign x primary master payer x coverage combo x automation status x scope.
+
+columns:
+  - name: DATE
+    meaning: Created date (group key).
+  - name: CLIENT_ID
+    meaning: Group key.
+  - name: CLIENT_NAME
+    meaning: Denormalized client name.
+  - name: CAMPAIGN_ID
+    meaning: Group key.
+  - name: CAMPAIGN_NAME
+    meaning: Denormalized campaign name.
+  - name: PRIMARY_MASTER_PAYER_NAME
+    meaning: Group key. Blank for unmapped payers (see known_issues); show as "Unmapped".
+  - name: COVERAGE_COMBO
+    meaning: Group key (shape of insurance coverage).
+    values: [Primary, "Primary + Secondary", "Primary + Secondary + Tertiary", "No Insurance"]
+  - name: AUTOMATION_STATUS_LABEL
+    meaning: Group key.
+    values: ["Not Applicable", Partial, Full]
+  - name: SCOPE
+    meaning: Group key.
+    values: ["Out of scope", "In scope"]
+  - name: APPOINTMENT_COUNT
+    meaning: COUNT(*) for the group.
+  - name: AUTOMATED_FIELDS
+    meaning: SUM(AUTOMATED_FIELD_COUNT) for the group.
+  - name: TOTAL_FIELDS
+    meaning: SUM(TOTAL_FIELD_COUNT) for the group.
+
+rules:
+  - Percentages are ratios of summed counts; never average row-level percentages.
+  - Field automation % = SUM(AUTOMATED_FIELDS) / SUM(TOTAL_FIELDS).
+  - A total is the sum of the rows; a new status appears as new rows, not a new column.
+
+known_issues:
+  - backfill_2026_09_18
+  - unmapped_payers
+
+examples:
+  - question: Automation status share by client and month
+    sql: |
+      SELECT CLIENT_NAME, DATE_TRUNC('month', DATE) AS month, SUM(APPOINTMENT_COUNT) AS appointments,
+             SUM(IFF(AUTOMATION_STATUS_LABEL = 'Full', APPOINTMENT_COUNT, 0)) / NULLIF(SUM(APPOINTMENT_COUNT), 0) AS full_share,
+             SUM(IFF(AUTOMATION_STATUS_LABEL = 'Partial', APPOINTMENT_COUNT, 0)) / NULLIF(SUM(APPOINTMENT_COUNT), 0) AS partial_share
+      FROM EV_PROD.GOLD.AGG_AUTOMATION_DAILY
+      WHERE DATE <> '2026-09-18'
+      GROUP BY 1, 2 ORDER BY 1, 2
+  - question: Top 10 primary payers by volume, with in-scope share
+    sql: |
+      SELECT COALESCE(NULLIF(PRIMARY_MASTER_PAYER_NAME, ''), 'Unmapped') AS payer, SUM(APPOINTMENT_COUNT) AS appointments,
+             SUM(IFF(SCOPE = 'In scope', APPOINTMENT_COUNT, 0)) / NULLIF(SUM(APPOINTMENT_COUNT), 0) AS in_scope_share
+      FROM EV_PROD.GOLD.AGG_AUTOMATION_DAILY
+      WHERE DATE <> '2026-09-18'
+      GROUP BY 1 ORDER BY 2 DESC LIMIT 10

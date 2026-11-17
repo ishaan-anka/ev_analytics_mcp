@@ -1,0 +1,21 @@
+name: FCT_APPOINTMENT_STATUS_HISTORY
+grain: TODO
+columns:
+  - name: APPOINTMENT_ID  # NUMBER
+    meaning: TODO
+  - name: VALID_FROM_UTC  # TIMESTAMP_NTZ
+    meaning: TODO
+  - name: VALID_TO_UTC  # TIMESTAMP_NTZ
+    meaning: TODO
+  - name: IS_CURRENT  # BOOLEAN
+    meaning: TODO
+  - name: STATUS_LABEL  # TEXT
+    meaning: TODO
+  - name: AUTOMATION_STATUS_LABEL  # TEXT
+    meaning: TODO
+  - name: AUTOMATION_PCT  # NUMBER
+    meaning: TODO
+  - name: ASSIGNED_USER_ID  # NUMBER
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

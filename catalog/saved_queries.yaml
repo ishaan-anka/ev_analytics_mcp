@@ -1,0 +1,116 @@
+- name: automation_status_share_by_client_month
+  description: >
+    Automation status share (Full/Partial) by client and month, over the trailing N months.
+    Excludes the 2026-09-18 backfill.
+  params:
+    months: {type: int, default: 3, min: 1, max: 24}
+    client_name: {type: str, required: false}
+  sql: |
+    SELECT CLIENT_NAME, DATE_TRUNC('month', DATE) AS month, SUM(APPOINTMENT_COUNT) AS appointments,
+           SUM(IFF(AUTOMATION_STATUS_LABEL = 'Full', APPOINTMENT_COUNT, 0)) / NULLIF(SUM(APPOINTMENT_COUNT), 0) AS full_share,
+           SUM(IFF(AUTOMATION_STATUS_LABEL = 'Partial', APPOINTMENT_COUNT, 0)) / NULLIF(SUM(APPOINTMENT_COUNT), 0) AS partial_share
+    FROM EV_PROD.GOLD.AGG_AUTOMATION_DAILY
+    WHERE DATE <> '2026-09-18'
+      AND DATE >= DATEADD(month, -%(months)s, DATE_TRUNC('month', CURRENT_DATE()))
+      AND (%(client_name)s IS NULL OR CLIENT_NAME = %(client_name)s)
+    GROUP BY 1, 2 ORDER BY 1, 2
+
+- name: weekly_inflow_by_client
+  description: >
+    Appointments created per client per week (Monday start), over the trailing N weeks.
+    Excludes the 2026-09-18 backfill.
+  params:
+    weeks: {type: int, default: 8, min: 1, max: 52}
+    client_name: {type: str, required: false}
+  sql: |
+    SELECT DATE_TRUNC('week', f.CREATED_DATE) AS week_start, c.CLIENT_NAME, COUNT(*) AS appointments
+    FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+    WHERE NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      AND f.CREATED_DATE >= DATEADD(week, -%(weeks)s, DATE_TRUNC('week', CURRENT_DATE()))
+      AND (%(client_name)s IS NULL OR c.CLIENT_NAME = %(client_name)s)
+    GROUP BY 1, 2 ORDER BY 1, 2
+
+- name: field_automation_pct_in_scope_by_month
+  description: >
+    Field automation % (SUM(AUTOMATED_FIELD_COUNT)/SUM(TOTAL_FIELD_COUNT)) for in-scope appointments,
+    by month, over the trailing N months. Excludes the 2026-09-18 backfill.
+  params:
+    months: {type: int, default: 6, min: 1, max: 24}
+  sql: |
+    SELECT DATE_TRUNC('month', CREATED_DATE) AS month,
+           SUM(AUTOMATED_FIELD_COUNT) / NULLIF(SUM(TOTAL_FIELD_COUNT), 0) AS field_automation_pct
+    FROM EV_PROD.GOLD.FCT_APPOINTMENT
+    WHERE SCOPE = 'In scope' AND NOT (CREATED_DATE = '2026-09-18' AND IMPORT_ID IS NULL)
+      AND CREATED_DATE >= DATEADD(month, -%(months)s, DATE_TRUNC('month', CURRENT_DATE()))
+    GROUP BY 1 ORDER BY 1
+
+- name: daily_completed_volume
+  description: Daily completed appointment volume over the trailing N days.
+  params:
+    days: {type: int, default: 30, min: 1, max: 180}
+  sql: |
+    SELECT SUBMITTED_DATE, COUNT(*) AS completed
+    FROM EV_PROD.GOLD.FCT_APPOINTMENT
+    WHERE SUBMITTED_DATE >= DATEADD(day, -%(days)s, CURRENT_DATE())
+    GROUP BY 1 ORDER BY 1
+
+- name: sla_breach_and_turnaround_by_client_week
+  description: >
+    SLA breach rate and median turnaround (minutes) by client and week, over the trailing N weeks.
+    Excludes the 2026-09-18 backfill.
+  params:
+    weeks: {type: int, default: 8, min: 1, max: 52}
+    client_name: {type: str, required: false}
+  sql: |
+    SELECT c.CLIENT_NAME, DATE_TRUNC('week', f.SUBMITTED_DATE) AS week_start, COUNT(*) AS submitted,
+           COUNT_IF(f.IS_OVER_ESCALATION_SLA) / COUNT(*) AS sla_breach_rate,
+           MEDIAN(f.CREATED_TO_SUBMITTED_MIN) AS median_turnaround_min
+    FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+    WHERE f.SUBMITTED_DATE IS NOT NULL AND NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      AND f.SUBMITTED_DATE >= DATEADD(week, -%(weeks)s, DATE_TRUNC('week', CURRENT_DATE()))
+      AND (%(client_name)s IS NULL OR c.CLIENT_NAME = %(client_name)s)
+    GROUP BY 1, 2 ORDER BY 1, 2
+
+- name: escalation_rate_by_client_month
+  description: >
+    Escalation rate (STATUS_LABEL IN Escalated/Truly Escalated) by client and month,
+    over the trailing N months. Excludes the 2026-09-18 backfill.
+  params:
+    months: {type: int, default: 6, min: 1, max: 24}
+    client_name: {type: str, required: false}
+  sql: |
+    SELECT c.CLIENT_NAME, DATE_TRUNC('month', f.CREATED_DATE) AS month,
+           COUNT_IF(f.STATUS_LABEL IN ('Escalated', 'Truly Escalated')) / COUNT(*) AS escalation_rate
+    FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+    WHERE NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      AND f.CREATED_DATE >= DATEADD(month, -%(months)s, DATE_TRUNC('month', CURRENT_DATE()))
+      AND (%(client_name)s IS NULL OR c.CLIENT_NAME = %(client_name)s)
+    GROUP BY 1, 2 ORDER BY 1, 2
+
+- name: current_backlog_by_client_status
+  description: >
+    Current backlog (pending appointments) by client and workflow status.
+    Excludes the 2026-09-18 backfill. [confirm backlog definition]
+  params:
+    client_name: {type: str, required: false}
+  sql: |
+    SELECT c.CLIENT_NAME, f.STATUS_LABEL, COUNT(*) AS pending
+    FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+    WHERE f.INVENTORY_STATUS = 'Pending' AND NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      AND (%(client_name)s IS NULL OR c.CLIENT_NAME = %(client_name)s)
+    GROUP BY 1, 2 ORDER BY 1, 3 DESC
+
+- name: top_payers_by_volume_with_automation_share
+  description: >
+    Top N primary payers by volume with in-scope automation share. Excludes the 2026-09-18 backfill.
+    Blank payers shown as "Unmapped". Omit months for all-time.
+  params:
+    top_n: {type: int, default: 10, min: 1, max: 50}
+    months: {type: int, required: false}
+  sql: |
+    SELECT COALESCE(NULLIF(PRIMARY_MASTER_PAYER_NAME, ''), 'Unmapped') AS payer, SUM(APPOINTMENT_COUNT) AS appointments,
+           SUM(IFF(SCOPE = 'In scope', APPOINTMENT_COUNT, 0)) / NULLIF(SUM(APPOINTMENT_COUNT), 0) AS in_scope_share
+    FROM EV_PROD.GOLD.AGG_AUTOMATION_DAILY
+    WHERE DATE <> '2026-09-18'
+      AND (%(months)s IS NULL OR DATE >= DATEADD(month, -%(months)s, CURRENT_DATE()))
+    GROUP BY 1 ORDER BY 2 DESC LIMIT %(top_n)s

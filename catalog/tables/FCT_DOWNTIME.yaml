@@ -1,0 +1,37 @@
+name: FCT_DOWNTIME
+grain: TODO
+columns:
+  - name: DOWNTIME_LINE_ID  # NUMBER
+    meaning: TODO
+  - name: USER_ID  # NUMBER
+    meaning: TODO
+  - name: CAMPAIGN_ID  # NUMBER
+    meaning: TODO
+  - name: CATEGORY_ID  # NUMBER
+    meaning: TODO
+  - name: SHIFT_DATE  # DATE
+    meaning: TODO
+  - name: SHIFT_DATE_KEY  # NUMBER
+    meaning: TODO
+  - name: CATEGORY_NAME  # TEXT
+    meaning: TODO
+  - name: IS_SYSTEM_DOWN  # BOOLEAN
+    meaning: TODO
+  - name: KIND_LABEL  # TEXT
+    meaning: TODO
+  - name: STATE_LABEL  # TEXT
+    meaning: TODO
+  - name: LEVEL_LABEL  # TEXT
+    meaning: TODO
+  - name: MINUTES  # NUMBER
+    meaning: TODO
+  - name: IS_HALF_DAY  # BOOLEAN
+    meaning: TODO
+  - name: IS_APPROVED  # BOOLEAN
+    meaning: TODO
+  - name: DECIDED_BY_USER_ID  # NUMBER
+    meaning: TODO
+  - name: DECIDED_AT_UTC  # TIMESTAMP_NTZ
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

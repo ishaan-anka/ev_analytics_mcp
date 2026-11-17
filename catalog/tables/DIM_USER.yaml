@@ -1,0 +1,25 @@
+name: DIM_USER
+grain: TODO
+columns:
+  - name: USER_ID  # NUMBER
+    meaning: TODO
+  - name: EMP_ID  # TEXT
+    meaning: TODO
+  - name: USER_NAME  # TEXT
+    meaning: TODO
+  - name: APP_ROLE  # TEXT
+    meaning: TODO
+  - name: EXPERIENCE_TYPE  # TEXT
+    meaning: TODO
+  - name: JOINED_DATE  # DATE
+    meaning: TODO
+  - name: TENURE_MONTHS  # NUMBER
+    meaning: TODO
+  - name: OJT_START_DATE  # DATE
+    meaning: TODO
+  - name: OJT_LADDER_TYPE  # TEXT
+    meaning: TODO
+  - name: IS_ACTIVE  # BOOLEAN
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

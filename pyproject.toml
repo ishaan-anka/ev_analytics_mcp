@@ -1,0 +1,18 @@
+[project]
+name = "ev-analytics-mcp"
+version = "0.1.0"
+description = "MCP server for EV operations analytics over Snowflake (EV_PROD.GOLD)"
+requires-python = ">=3.11"
+dependencies = [
+    "mcp[cli]",
+    "snowflake-connector-python",
+    "sqlglot",
+    "pyyaml",
+    "pydantic",
+    "pydantic-settings",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+]

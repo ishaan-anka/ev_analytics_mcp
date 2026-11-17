@@ -1,0 +1,27 @@
+name: DIM_DATE
+grain: TODO
+columns:
+  - name: DATE_KEY  # NUMBER
+    meaning: TODO
+  - name: DATE  # DATE
+    meaning: TODO
+  - name: YEAR  # NUMBER
+    meaning: TODO
+  - name: QUARTER  # NUMBER
+    meaning: TODO
+  - name: MONTH  # NUMBER
+    meaning: TODO
+  - name: MONTH_NAME  # TEXT
+    meaning: TODO
+  - name: YEAR_MONTH  # TEXT
+    meaning: TODO
+  - name: WEEK_START  # DATE
+    meaning: TODO
+  - name: ISO_WEEK  # NUMBER
+    meaning: TODO
+  - name: WEEK_OF_MONTH  # NUMBER
+    meaning: TODO
+  - name: DAY_NAME  # TEXT
+    meaning: TODO
+  - name: IS_WEEKEND  # BOOLEAN
+    meaning: TODO

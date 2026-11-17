@@ -1,0 +1,25 @@
+name: DIM_CLIENT
+grain: One row per client.
+
+columns:
+  - name: CLIENT_ID
+    meaning: Primary key. Join key from FCT/AGG tables.
+  - name: CLIENT_NAME
+    meaning: Client display name. Use for client grouping/filters.
+  - name: CLIENT_CODE
+    meaning: Client short code.
+  - name: LEGAL_NAME
+    meaning: Client legal name.
+  - name: CLIENT_NPI
+    meaning: Client NPI.
+  - name: TIME_ZONE_ID
+    meaning: Client's time zone.
+  - name: CLIENT_ESCALATION_TIMEOUT_DAYS
+    meaning: Days before an appointment escalates for this client.
+  - name: CLIENT_STATUS_LABEL
+    meaning: Client status label.
+
+examples:
+  - question: List of clients
+    sql: |
+      SELECT CLIENT_ID, CLIENT_NAME FROM EV_PROD.GOLD.DIM_CLIENT ORDER BY CLIENT_NAME

@@ -1,0 +1,33 @@
+name: DIM_PAYER_PLAN
+grain: TODO
+columns:
+  - name: PAYER_PLAN_ID  # NUMBER
+    meaning: TODO
+  - name: PLAN_NAME  # TEXT
+    meaning: TODO
+  - name: PLAN_TYPE  # TEXT
+    meaning: TODO
+  - name: PLAN_CATEGORY  # TEXT
+    meaning: TODO
+  - name: PAYER_ID  # NUMBER
+    meaning: TODO
+  - name: PAYER_NAME  # TEXT
+    meaning: TODO
+  - name: PAYER_TYPE  # TEXT
+    meaning: TODO
+  - name: AUTOMATION_PROVIDER  # TEXT
+    meaning: TODO
+  - name: AUTOMATION_ENABLED  # BOOLEAN
+    meaning: TODO
+  - name: MASTER_PLAN_NAME  # TEXT
+    meaning: TODO
+  - name: PAYER_MASTER_ID  # NUMBER
+    meaning: TODO
+  - name: MASTER_PAYER_NAME  # TEXT
+    meaning: TODO
+  - name: MATCH_SCORE  # NUMBER
+    meaning: TODO
+  - name: PAYER_PLAN_MASTER_SOURCE  # TEXT
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

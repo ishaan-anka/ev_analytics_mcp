@@ -1,0 +1,86 @@
+name: FCT_APPOINTMENT
+grain: One row per appointment, current state.
+
+columns:
+  - name: APPOINTMENT_ID
+    meaning: Primary key.
+  - name: CLIENT_ID
+    meaning: Client the appointment belongs to (via campaign). Join DIM_CLIENT for the name.
+  - name: CAMPAIGN_ID
+    meaning: Campaign the appointment belongs to. Join DIM_CAMPAIGN for the name.
+  - name: CAMPAIGN_NAME
+    meaning: Denormalized campaign name.
+  - name: CREATED_DATE
+    meaning: Inflow date (UTC date of CREATED_AT_UTC). Default date for "when" questions.
+  - name: SUBMITTED_DATE
+    meaning: Completed date (UTC date of SUBMITTED_AT_UTC); null while pending.
+  - name: VISIT_DATE
+    meaning: Appointment visit date. Has bad data (see known_issues); prefer CREATED_DATE.
+  - name: VISIT_TYPE
+    meaning: Raw visit type string. Messy (see known_issues); keep raw unless asked to group.
+  - name: INVENTORY_STATUS
+    meaning: Completed (SUBMITTED_DATE set) or Pending. Use for completed/backlog counts.
+    values: [Completed, Pending]
+  - name: STATUS_LABEL
+    meaning: Current workflow state.
+    values: [Worked, Escalated, "Ready For Allocation", Allocated, "Truly Escalated", Cancelled, Reverified]
+  - name: AUTOMATION_STATUS_LABEL
+    meaning: Automation outcome for the appointment.
+    values: ["Not Applicable", Partial, Full]
+  - name: AUTOMATION_CATEGORY
+    meaning: Automation category derived from AUTOMATION_STATUS_LABEL.
+    values: [Manual, "Partially automated", "Fully automated"]
+  - name: SCOPE
+    meaning: Whether the appointment is in scope for automation.
+    values: ["Out of scope", "In scope"]
+  - name: AUTOMATED_FIELD_COUNT
+    meaning: Fields filled by automation. Sum, never average AUTOMATION_PCT.
+  - name: TOTAL_FIELD_COUNT
+    meaning: Total fields on the appointment.
+  - name: AUTOMATION_PCT
+    meaning: Per-row automation percentage. Never average; recompute as SUM(AUTOMATED_FIELD_COUNT)/SUM(TOTAL_FIELD_COUNT).
+  - name: IS_OVER_ESCALATION_SLA
+    meaning: True/false once submitted; null while pending.
+  - name: CREATED_TO_SUBMITTED_MIN
+    meaning: Turnaround in minutes from created to submitted.
+  - name: PRIMARY_MASTER_PAYER_NAME
+    meaning: Normalised primary payer name. ~17k blank; show as "Unmapped" (see known_issues). Use for payer grouping.
+  - name: COVERAGE_COMBO
+    meaning: Shape of insurance coverage on the appointment.
+    values: [Primary, "Primary + Secondary", "Primary + Secondary + Tertiary", "No Insurance"]
+  - name: IMPORT_ID
+    meaning: Null for backfill rows loaded 2026-09-18 (see known_issues).
+
+rules:
+  - Percentages are ratios of summed counts; never average row-level percentages (AUTOMATION_PCT).
+  - Escalation = STATUS_LABEL IN ('Escalated', 'Truly Escalated').
+  - SLA breach rate = COUNT_IF(IS_OVER_ESCALATION_SLA) / COUNT(*) over submitted appointments.
+  - Backlog = INVENTORY_STATUS = 'Pending', excluding backfill [confirm].
+
+known_issues:
+  - backfill_2026_09_18
+  - bad_visit_dates
+  - messy_visit_types
+  - unmapped_payers
+
+examples:
+  - question: Weekly inflow by client
+    sql: |
+      SELECT DATE_TRUNC('week', f.CREATED_DATE) AS week_start, c.CLIENT_NAME, COUNT(*) AS appointments
+      FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+      WHERE NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      GROUP BY 1, 2 ORDER BY 1, 2
+  - question: SLA breach rate and median turnaround by client and week
+    sql: |
+      SELECT c.CLIENT_NAME, DATE_TRUNC('week', f.SUBMITTED_DATE) AS week_start, COUNT(*) AS submitted,
+             COUNT_IF(f.IS_OVER_ESCALATION_SLA) / COUNT(*) AS sla_breach_rate,
+             MEDIAN(f.CREATED_TO_SUBMITTED_MIN) AS median_turnaround_min
+      FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+      WHERE f.SUBMITTED_DATE IS NOT NULL AND NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      GROUP BY 1, 2 ORDER BY 1, 2
+  - question: Current backlog by client and workflow status
+    sql: |
+      SELECT c.CLIENT_NAME, f.STATUS_LABEL, COUNT(*) AS pending
+      FROM EV_PROD.GOLD.FCT_APPOINTMENT f JOIN EV_PROD.GOLD.DIM_CLIENT c ON c.CLIENT_ID = f.CLIENT_ID
+      WHERE f.INVENTORY_STATUS = 'Pending' AND NOT (f.CREATED_DATE = '2026-09-18' AND f.IMPORT_ID IS NULL)
+      GROUP BY 1, 2 ORDER BY 1, 3 DESC

@@ -1,0 +1,19 @@
+name: DIM_FACILITY
+grain: TODO
+columns:
+  - name: FACILITY_ID  # NUMBER
+    meaning: TODO
+  - name: FACILITY_NAME  # TEXT
+    meaning: TODO
+  - name: CLIENT_ID  # NUMBER
+    meaning: TODO
+  - name: CLIENT_NAME  # TEXT
+    meaning: TODO
+  - name: FACILITY_CITY  # TEXT
+    meaning: TODO
+  - name: FACILITY_STATE  # TEXT
+    meaning: TODO
+  - name: FACILITY_POSTAL_CODE  # TEXT
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

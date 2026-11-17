@@ -152,6 +152,8 @@ activemq-data/
 # Environments
 .env
 .envrc
+*.p8
+logs/
 .venv
 env/
 venv/

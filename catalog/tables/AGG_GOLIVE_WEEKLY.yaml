@@ -1,0 +1,31 @@
+name: AGG_GOLIVE_WEEKLY
+grain: TODO
+columns:
+  - name: WEEK_START  # DATE
+    meaning: TODO
+  - name: CLIENT_ID  # NUMBER
+    meaning: TODO
+  - name: CLIENT_NAME  # TEXT
+    meaning: TODO
+  - name: CAMPAIGN_ID  # NUMBER
+    meaning: TODO
+  - name: CAMPAIGN_NAME  # TEXT
+    meaning: TODO
+  - name: AUTOMATION_CATEGORY  # TEXT
+    meaning: TODO
+  - name: APPOINTMENT_COUNT  # NUMBER
+    meaning: TODO
+  - name: CATEGORY_PCT  # NUMBER
+    meaning: TODO
+  - name: WEEKLY_TARGET  # NUMBER
+    meaning: TODO
+  - name: ITEMS_PER_FTE_WK  # NUMBER
+    meaning: TODO
+  - name: FTE_REQUIRED  # NUMBER
+    meaning: TODO
+  - name: ATTAINMENT_PCT  # NUMBER
+    meaning: TODO
+  - name: RAG  # TEXT
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

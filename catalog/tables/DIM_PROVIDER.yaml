@@ -1,0 +1,21 @@
+name: DIM_PROVIDER
+grain: TODO
+columns:
+  - name: PROVIDER_ID  # NUMBER
+    meaning: TODO
+  - name: PROVIDER_NAME  # TEXT
+    meaning: TODO
+  - name: PROVIDER_NPI  # TEXT
+    meaning: TODO
+  - name: TAXONOMY_CODE  # TEXT
+    meaning: TODO
+  - name: CLIENT_ID  # NUMBER
+    meaning: TODO
+  - name: CLIENT_NAME  # TEXT
+    meaning: TODO
+  - name: PROVIDER_CITY  # TEXT
+    meaning: TODO
+  - name: PROVIDER_STATE  # TEXT
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO

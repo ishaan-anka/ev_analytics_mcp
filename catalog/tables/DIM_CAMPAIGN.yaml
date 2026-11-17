@@ -1,0 +1,25 @@
+name: DIM_CAMPAIGN
+grain: TODO
+columns:
+  - name: CAMPAIGN_ID  # NUMBER
+    meaning: TODO
+  - name: CAMPAIGN_NAME  # TEXT
+    meaning: TODO
+  - name: CLIENT_ID  # NUMBER
+    meaning: TODO
+  - name: CLIENT_NAME  # TEXT
+    meaning: TODO
+  - name: EHR_ID  # NUMBER
+    meaning: TODO
+  - name: EHR_NAME  # TEXT
+    meaning: TODO
+  - name: ESCALATION_SLA_SECONDS  # NUMBER
+    meaning: TODO
+  - name: AUTO_ALLOCATION_ENABLED  # BOOLEAN
+    meaning: TODO
+  - name: CAMPAIGN_STATUS_LABEL  # TEXT
+    meaning: TODO
+  - name: CAMPAIGN_CREATED_AT_UTC  # TIMESTAMP_NTZ
+    meaning: TODO
+  - name: _LOADED_AT  # TIMESTAMP_LTZ
+    meaning: TODO
